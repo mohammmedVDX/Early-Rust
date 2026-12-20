@@ -1,0 +1,169 @@
+<div align="center">
+
+# Early-Rust
+
+**Discord Phoenix, packaged for everyone — with VexoCord built in.**
+
+[![Version](https://img.shields.io/badge/version-2.0.101991-5865F2?style=flat-square)](https://github.com/vdxwashere/omagadah/releases)
+[![Linux](https://img.shields.io/badge/Linux-x64-2EA44F?style=flat-square&logo=linux&logoColor=white)](#linux)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#windows)
+
+</div>
+
+---
+
+Early-Rust packages Discord Phoenix with **VexoCord** built in: open Discord's **Settings → VexoCord** for **Plugins**, **Themes**, and **Cloud (WIP)**. VexoCord starts automatically through the Early-Rust launcher and fetches plugins from this repository's `plugins/` folder.
+
+> **Want to learn how to make themes and plugins?**
+> Read **[docs.md](docs.md)** for the full guide — click it to open the file.
+
+## Linux
+
+### Install with curl
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/install.sh -o /tmp/early-rust-install.sh
+bash /tmp/early-rust-install.sh
+```
+
+The single `install.sh` file contains VexoCord's payload bundled inside. It downloads the latest Discord Phoenix build, installs it to `~/.early-rust` with VexoCord in `lib/vexocord/`, and adds **Early-Rust** to your application menu with its icon.
+
+- Works on Debian/Ubuntu/Mint, Fedora/RHEL, Bazzite/Fedora Atomic, Arch/Manjaro, Gentoo, and openSUSE.
+- Sudo is requested only if runtime packages are missing (including `gcc`, which compiles remote `.c` plugins).
+- For an all-users system install, run `bash /tmp/early-rust-install.sh --system`.
+
+### Or install from a downloaded copy
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+### Launch
+
+Open your application menu and choose **Early-Rust**, or run:
+
+```bash
+~/.local/bin/early-rust
+```
+
+Use `~/.local/bin/early-rust --no-mods` to start Discord Phoenix directly without VexoCord.
+
+## Windows
+
+### Install with curl / PowerShell
+
+Open **PowerShell** and run:
+
+```powershell
+curl.exe -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/win/install.ps1 -o "$env:TEMP\Early-Rust-Install.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Early-Rust-Install.ps1"
+```
+
+The `install.ps1` file contains VexoCord's payload bundled inside. It downloads Early-Rust, installs it to `%LOCALAPPDATA%\Programs\Early-Rust` with VexoCord in `vexocord\` (`vexocord.exe`), prepares the VexoCord profile in `%APPDATA%\vexocord`, and creates Desktop and Start Menu shortcuts named **Early-Rust** with its icon. The shortcuts launch Discord through `vexocord.exe`.
+
+### Or install from a downloaded copy
+
+Download the `win` folder (`install.bat` and `install.ps1` together) and double-click **`install.bat`**.
+
+- No administrator rights are required.
+- If Windows SmartScreen appears, click **More info → Run anyway**.
+- Windows 10 1803+ includes `curl.exe` and `tar.exe`; the installer also falls back to the built-in PowerShell downloader.
+
+### Launch
+
+Choose **Early-Rust** from the Desktop or Start Menu. VexoCord starts automatically before Discord and seeds its bundled themes and example plugin.
+
+## Uninstall
+
+### Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/install.sh -o /tmp/early-rust-install.sh
+bash /tmp/early-rust-install.sh --uninstall
+```
+
+This removes Early-Rust, VexoCord's installed payload, and VexoCord user config/data (`~/.config/vexocord`, `~/.local/share/vexocord`). To also remove Discord Phoenix user data:
+
+```bash
+bash /tmp/early-rust-install.sh --uninstall --purge
+```
+
+If you installed from a downloaded copy, run `./install.sh --uninstall` instead.
+
+### Windows
+
+Open **Settings → Apps → Installed apps**, find **Early-Rust**, and select **Uninstall**. You can also run `%LOCALAPPDATA%\Early-Rust\uninstall.bat`.
+
+Uninstalling also removes VexoCord and its profile (`%APPDATA%\vexocord`, `%LOCALAPPDATA%\vexocord`). Optional: delete `%APPDATA%\discord-phoenix` and `%LOCALAPPDATA%\discord-phoenix` if present to remove local Discord settings and data.
+
+## VexoCord features
+
+- **Plugins** — built-in **Platform Indicators** (real Discord desktop/web/console/mobile icons), **Message Logger** (collapsed “Deleted message” rows you can expand), and **Fake Nitro** (Nitro settings, link bypass, emoji/sticker helpers, 2K/60 fps screenshare settings).
+- **Remote plugins** — every folder in this repository's [`plugins/`](plugins/) directory is checked automatically when Early-Rust starts. Each folder needs a `.c` source and a `.json` manifest. VexoCord compares each file's GitHub version (SHA) with the local copy: unchanged files are **not downloaded or recompiled**; new or changed plugins are fetched and compiled on Linux; deleted plugin folders are removed locally. See [`plugins/Test`](plugins/Test) for an example and **[docs.md](docs.md)** for the full guide.
+- **Local plugins** — click **Add plugin** in **Settings → VexoCord → Plugins** to create an example plugin in `~/.config/vexocord/plugins/` and open the folder.
+- **Themes** — select **Native Discord**, **Vexo Dark**, **Vexo Midnight**, or **Vexo Light**, or create/edit your own simple `.theme` files. Selecting a theme recolours the client live.
+- **Cloud (WIP)** — placeholder for future encrypted settings sync.
+
+Custom plugin API and theme format are documented in **[docs.md](docs.md)**.
+
+## Uploading to GitHub
+
+Only these files/folders need to be on GitHub — the installers already contain the VexoCord payload, icons, themes, example plugin, and license files:
+
+| Path | Purpose |
+| --- | --- |
+| `install.sh` | Linux curl installer (VexoCord bundled inside) |
+| `win/install.ps1` | Windows curl installer (VexoCord bundled inside) |
+| `win/install.bat` | Windows double-click wrapper for `install.ps1` |
+| `README.md` | This page |
+| `docs.md` | Plugin and theme guide linked from the README |
+| `plugins/` | Remote plugin folders (`plugins/<Folder>/<Folder>.c` + `plugins/<Folder>/<Folder>.json`) |
+
+Do **not** upload the `vexocord/` source folder, `vexocord/target/`, payload folders, icons, or compiled `.so` files. They are not needed by the GitHub installers or the remote plugin updater.
+
+The client reads plugins from branch `main` at:
+
+```text
+https://github.com/mohammmedVDX/Early-Rust/tree/main/plugins
+```
+
+To add a remote plugin, upload only its folder under `plugins/`, for example:
+
+```text
+plugins/
+└── Test/
+    ├── Test.c
+    └── Test.json
+```
+
+On launch, VexoCord checks the GitHub tree for `plugins/*` and reads each file's version (Git blob SHA):
+
+- **Unchanged** `.c` / `.json` files are skipped — no re-download and no recompile.
+- **New** folders are downloaded, compiled (`.c` → `plugin.so` on Linux), and loaded.
+- **Changed** `.c` is recompiled; changed `.json` updates the plugin manifest.
+- **Deleted** folders are removed from `~/.config/vexocord/plugins/` on the next launch.
+
+You do **not** need to upload a compiled `.so`; the Linux VexoCord runtime compiles `.c` on launch. If GitHub is unreachable, VexoCord keeps the plugins already downloaded.
+
+## Folder Structure
+
+Files to upload to GitHub:
+
+```text
+.
+├── install.sh          Linux installer (curl-friendly, self-contained)
+├── win/
+│   ├── install.bat     Windows installer — double-click wrapper
+│   └── install.ps1     Windows installer (curl-friendly, self-contained)
+├── plugins/            Auto-fetched remote plugins (folders with .c + .json)
+│   └── Test/           Example remote plugin
+├── docs.md             VexoCord plugin/theme guide
+└── README.md
+```
+
+The VexoCord source tree (`vexocord/`) stays local for building/testing and is not uploaded.
+
+## Credits and license
+
+Early-Rust packages Discord Phoenix. VexoCord is based on Vibecord and is licensed under **AGPL-3.0-only**; the license and attribution files are bundled inside the installers and installed with VexoCord.
