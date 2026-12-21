@@ -1,0 +1,15 @@
+{
+  "id": "test",
+  "name": "Test",
+  "description": "Example remote VexoCord plugin loaded from the Early-Rust plugins/ folder.",
+  "entry": "plugin.so",
+  "builtin": false,
+  "settings": [
+    {
+      "key": "message",
+      "description": "Example setting shown on the Test plugin page.",
+      "type": "text",
+      "default": "hello from the Test plugin"
+    }
+  ]
+}
