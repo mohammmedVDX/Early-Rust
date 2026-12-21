@@ -1,4 +1,8 @@
 <div align="center">
+    
+<p align="center">
+  <img src="rustimage.png" alt="Rust Project" width="400">
+</p>
 
 # Early-Rust
 
