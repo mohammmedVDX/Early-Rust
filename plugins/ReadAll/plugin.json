@@ -1,9 +1,9 @@
 {
-  "name": "read_all",
+  "name": "ReadAll",
   "display_name": "Read All",
   "version": "0.1.0",
   "author": "mohammmedVDX",
-  "entry": "libread_all.so",
+  "entry": "plugin.so",
   "platform": "linux",
   "hook": "toolbar",
   "debounce_ms": 120
