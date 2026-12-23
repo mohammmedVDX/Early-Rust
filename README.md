@@ -1,8 +1,6 @@
 <div align="center">
-    
-<p align="center">
-  <img src="rustimage.png" alt="Rust Project" width="400">
-</p>
+
+<img src="rustimage.png" alt="Early-Rust logo" width="180" />
 
 # Early-Rust
 
@@ -16,7 +14,7 @@
 
 ---
 
-Early-Rust packages Discord Phoenix with **VexoCord** built in. VexoCord starts automatically through the Early-Rust launcher and fetches plugins from this repository's `plugins/` folder. On Linux, open Discord's **Settings → VexoCord** for **Plugins**, **Themes**, and **Cloud (WIP)**. On Windows, VexoCord runs as an injected runtime around Discord Phoenix; see [Windows notes](#windows-notes) for what is active there today.
+Early-Rust packages Discord Phoenix with **VexoCord** built in. VexoCord starts automatically through the Early-Rust launcher and fetches plugins from this repository's `plugins/` folder. On Linux, open Discord's **Settings → VexoCord** for **Plugins**, **Themes**, and **Cloud (WIP)**. On Windows, VexoCord starts with Discord and at Windows sign-in and exposes its plugin panel through `/vexocord` in Discord; see [Windows notes](#windows-notes) for details.
 
 > **Want to learn how to make themes and plugins?**
 > Read **[docs.md](docs.md)** for the full guide — click it to open the file.
@@ -74,9 +72,9 @@ curl.exe -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/wi
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Early-Rust-Install.ps1"
 ```
 
-The single `install.ps1` file contains VexoCord's Windows payload bundled inside: the real `vexocord.exe` runtime, `vexocord_shim.dll`, bundled TinyCC, themes, the example plugin and docs. It downloads Discord Phoenix, installs it to `%LOCALAPPDATA%\Programs\Early-Rust`, places VexoCord in `vexocord\`, seeds the VexoCord profile in `%APPDATA%\vexocord`, and creates Desktop and Start Menu shortcuts named **Early-Rust** with its icon. The shortcuts launch `vexocord.exe`.
+The single `install.ps1` file contains VexoCord's Windows payload bundled inside: the real `vexocord.exe` runtime, `vexocord_shim.dll`, bundled TinyCC, themes, the example plugin and docs. It downloads Discord Phoenix, installs it to `%LOCALAPPDATA%\Programs\Early-Rust`, places VexoCord in `vexocord\`, seeds the VexoCord profile in `%APPDATA%\vexocord`, creates Desktop and Start Menu shortcuts named **Early-Rust** with its icon, and adds a Windows sign-in autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value `Early-Rust`) pointing at `vexocord.exe`. So VexoCord starts with Discord from the shortcuts and again automatically when you sign in to Windows.
 
-At launch `vexocord.exe` starts `DiscordDevelopment.exe` suspended, injects `vexocord_shim.dll` into it, resumes it, and routes Discord's network traffic through VexoCord's local TLS proxy. The shim redirects Discord's DNS and socket calls (`ws2_32`) to the proxy and disables WinHTTP proxy discovery. VexoCord trusts its local certificate authority in the current user's certificate store. No administrator rights are required.
+At launch `vexocord.exe` starts `DiscordDevelopment.exe` suspended, injects `vexocord_shim.dll` into it, resumes it, and routes Discord's network traffic through VexoCord's local TLS proxy. The shim redirects Discord's DNS and socket calls (`ws2_32`) to the proxy, disables WinHTTP proxy discovery, and tells Phoenix's certificate verification to trust VexoCord's local authority in-process. No certificate is added to the Windows certificate store, so there is no security prompt and no administrator rights are required.
 
 ### Or install from a downloaded copy
 
@@ -84,11 +82,11 @@ Download the `win` folder (`install.bat` and `install.ps1` together) and double-
 
 - If Windows SmartScreen appears, click **More info → Run anyway**.
 - Windows 10 1803+ includes `curl.exe` and `tar.exe`; the installer also falls back to the built-in PowerShell downloader.
-- The installer records what it installed in `install-state.json`. Run `install.ps1` (or `install.bat`) again to update: it checks the installed Discord build and VexoCord payload, skips the large Discord download and extraction when they are current, copies only changed or new VexoCord files, removes payload files dropped from newer releases, and restores missing shortcuts/uninstaller entries. If everything is current it exits without changing anything. Use `-Force` to force a full refresh.
+- The installer records what it installed in `install-state.json`. Run `install.ps1` (or `install.bat`) again to update: it checks the installed Discord build and VexoCord payload, skips the large Discord download and extraction when they are current, copies only changed or new VexoCord files, removes payload files dropped from newer releases, and restores missing shortcuts/uninstaller entries. Older Early-Rust installs without `install-state.json` are detected and upgraded in place: VexoCord is installed into `vexocord\`, stale shortcuts and taskbar pins that pointed at `DiscordDevelopment.exe` are retargeted to `vexocord.exe`, and the Windows sign-in autostart entry is added. If everything (including shortcut targets and autostart) is current it exits without changing anything. Use `-Force` to force a full refresh.
 
 ### Launch
 
-Choose **Early-Rust** from the Desktop or Start Menu. VexoCord starts automatically before Discord and seeds its bundled themes and example plugin. To start Discord directly without VexoCord, run:
+Choose **Early-Rust** from the Desktop or Start Menu, or just sign in to Windows. VexoCord starts automatically (the launcher also refreshes its own sign-in autostart entry every time it runs) and seeds its bundled themes and example plugin. Inside Discord, type `/vexocord` to open VexoCord's plugin panel and turn plugins on or off or change their settings. To start Discord directly without VexoCord, run:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Early-Rust\vexocord\vexocord.exe" --no-mods
@@ -98,7 +96,8 @@ Choose **Early-Rust** from the Desktop or Start Menu. VexoCord starts automatica
 
 - VexoCord's proxy-side plugins work through the injected shim: **Message Logger** (deleted/edited message rewriting and `/message-log` style log data), **Fake Nitro** proxy rewrites (premium spoofing, emoji/sticker link bypass, stream quality settings), and remote/local plugins compiled to `plugin.dll` (bundled TinyCC is used first, then `gcc`, `clang` or `cc`).
 - Remote plugins are fetched from this repository's `plugins/` folder on launch and cached; unchanged files (same GitHub blob SHA) are not re-downloaded or recompiled.
-- The Discord **Settings → VexoCord** page, live theme recolouring, the Platform Indicators drawing layer, and desktop notification toasts are currently implemented on Linux only. On Windows, VexoCord already seeds themes in `%APPDATA%\vexocord\themes` and plugin settings live in `%APPDATA%\vexocord\config.toml`; those in-client UI hooks are planned for a later update.
+- Type `/vexocord` in Discord to manage plugins and their settings in-client on Windows, including toggling **Read All** and clicking **Update needed** when an update is available. The Windows payload now also embeds `vexocord-inject` with the core **Settings → VexoCord** hooks ported for PE/Win64 (`settings-title`, `settings-body-phoenix-dev`, `settings-body-party-mode`, `settings-section-arms`, `settings-section`, and `settings-sidebar-entry`). Remaining in-client drawing hooks (settings icons/badge/search, live theme recolouring, Platform Indicators drawing, rail/bottom-bar buttons, and desktop notification toasts) are still being ported to Win64.
+- If an older Windows install still launches `DiscordDevelopment.exe` directly from a Desktop, Start Menu, or pinned taskbar shortcut, run the installer again: it retargets those shortcuts to `vexocord.exe` and restores the Windows sign-in autostart entry.
 
 ## Uninstall
 
@@ -125,10 +124,11 @@ Uninstalling also removes VexoCord and its profile (`%APPDATA%\vexocord`, `%LOCA
 
 ## VexoCord features
 
-- **Plugins** — built-in **Platform Indicators** (real Discord desktop/web/console/mobile icons; Linux in-client hooks), **Message Logger** (collapsed “Deleted message” rows you can expand), and **Fake Nitro** (Nitro settings, link bypass, emoji/sticker helpers, 2K/60 fps screenshare settings).
+- **Plugins** — built-in **Platform Indicators** (real Discord desktop/web/console/mobile icons; Linux in-client hooks), **Message Logger** (collapsed “Deleted message” rows you can expand), **Fake Nitro** (Nitro settings, link bypass, emoji/sticker helpers, 2K/60 fps screenshare settings), and **Read All** (`/read-all` and a Linux rail button to mark every unread channel/DM read).
 - **Remote plugins** — every folder in this repository's [`plugins/`](plugins/) directory is checked automatically when Early-Rust starts. Each folder needs a `.c` source and a `.json` manifest. VexoCord compares each file's GitHub version (SHA) with the local copy: unchanged files are **not downloaded or recompiled**; new or changed plugins are fetched and compiled (`plugin.so` on Linux, `plugin.dll` on Windows); deleted plugin folders are removed locally. See [`plugins/Test`](plugins/Test) for an example and **[docs.md](docs.md)** for the full guide.
-- **Local plugins** — on Linux, click **Add plugin** in **Settings → VexoCord → Plugins** to create an example plugin in `~/.config/vexocord/plugins/` and open the folder. On Windows, place a folder with `plugin.json` + `plugin.dll` in `%APPDATA%\vexocord\plugins\`.
-- **Themes** — select **Native Discord**, **Vexo Dark**, **Vexo Midnight**, or **Vexo Light**, or create/edit your own simple `.theme` files. Selecting a theme recolours the client live on Linux; on Windows themed recolouring is not active yet.
+- **In-client plugin panel** — type `/vexocord` in Discord on Linux or Windows to open VexoCord's plugin panel and toggle/configure plugins. On Linux, **Settings → VexoCord → Plugins** also has an **Add plugin** button that creates an example local plugin and opens its folder; on Windows, create a folder with `plugin.json` + `plugin.dll` in `%APPDATA%\vexocord\plugins\` and it appears in `/vexocord`.
+- **Themes** — select **Native Discord**, **Vexo Dark**, **Vexo Midnight**, or **Vexo Light**, or create/edit your own simple `.theme` files. Selecting a theme recolours the client live on Linux; on Windows themes are seeded in `%APPDATA%\vexocord\themes` and recolouring is not active yet.
+- **Updates** — VexoCord checks GitHub for newer releases/commits on startup and on demand, showing a clickable **Update needed** control in `/vexocord` (both platforms), on Linux's **Settings → VexoCord → Status**, and as a rail tile. Updates keep `plugins/` and your user plugin folder untouched, back up dirty tracked source files outside `plugins/` to VexoCord's data directory, and support `vexocord update status|check|apply|plan` and `--dry-run`. See [docs.md](docs.md#updating-vexocord).
 - **Cloud (WIP)** — placeholder for future encrypted settings sync.
 
 Custom plugin API and theme format are documented in **[docs.md](docs.md)**.
