@@ -14,6 +14,7 @@ $ProgressPreference = 'Continue'
 $AppName = 'Early-Rust'
 $Version = '2.0.101991'
 $DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/dwawd/discord-phoenix-2.0.101991-win-x64.zip'
+if ([string]::IsNullOrWhiteSpace($Url)) { $Url = $DefaultUrl }
 $ExpectedSize = 749177309
 $ExpectedSha256 = '7ba286c22ab6384da1d8cebdc0a122f5d8a57ebd409fdffa2426d52c7fb930e6'
 $MainExe = 'DiscordDevelopment.exe'
