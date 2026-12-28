@@ -1780,7 +1780,7 @@ if [ "$FORCE" -eq 0 ] && \
   exit 0
 fi
 
-# --- fresh install / upgrade -------------------------------------------------
+# --- fresh install / upgrade ------------------------------------------------- 
 install_deps
 
 if [ -d "$APP_DIR" ] && [ "$SRC_REAL" = "$(cd "$APP_DIR" && pwd -P)" ]; then
