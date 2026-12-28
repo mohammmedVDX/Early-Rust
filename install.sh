@@ -42,7 +42,7 @@ UNINSTALL=0
 PURGE=0
 PREFIX=""
 DEPS_DONE=0
-DEFAULT_ZIP_URL="https://github.com/vdxwashere/omagadah/releases/download/FBI/discord-phoenix-2.0.101991-linux-x64.zip"
+DEFAULT_ZIP_URL="https://github.com/vdxwashere/omagadah/releases/download/heyitsverirty/discord-phoenix-2.0.102043-linux-x64.zip"
 ZIP_URL="${EARLY_RUST_ZIP_URL:-$DEFAULT_ZIP_URL}"
 
 # --- pretty output -----------------------------------------------------------
