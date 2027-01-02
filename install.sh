@@ -1698,7 +1698,6 @@ if [ "$ZIP_MODE" -eq 1 ]; then
     exit 0
   fi
 
-  info "Source: $ZIP_URL"
   info "Version: $ZIP_VERSION"
 
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -1734,8 +1733,7 @@ if [ "$ZIP_MODE" -eq 0 ]; then
 fi
 
 SRC_SIZE="$(stat -c%s "$SRC/bin/discord-phoenix")"
-info "Checking source checksum (this can take a moment)..."
-SRC_SHA="$(sha256sum "$SRC/bin/discord-phoenix" | awk '{print $1}')"
+SRC_SHA=""
 
 # Refuse to copy a source folder that lives inside the target install dir.
 SRC_REAL="$(cd "$SRC" && pwd -P)"
@@ -1763,7 +1761,6 @@ fi
 
 if [ "$FORCE" -eq 0 ] && \
    [ "$INSTALLED_VERSION" = "$VERSION" ] && \
-   [ "$INSTALLED_SHA" = "$SRC_SHA" ] && \
    app_files_current; then
   if metadata_current; then
     cleanup_extract

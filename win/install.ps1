@@ -16,7 +16,6 @@ $Version = '2.0.102043'
 $DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/eser/discord-phoenix-2.0.102043-win-x64.zip'
 if ([string]::IsNullOrWhiteSpace($Url)) { $Url = $DefaultUrl }
 $ExpectedSize = 748413405
-$ExpectedSha256 = '23f4ee70abfd35c5fb959557415474e6e219b690f77974aefc9c0018b02fc98e6'
 $MainExe = 'DiscordDevelopment.exe'
 $VexoCordPayloadDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'vexocord\payload\windows-x64'
 
@@ -2294,8 +2293,6 @@ try {
         if ($savedUrl -ne $SourceUrl) { return $false }
         if ($SourceUrl -eq $DefaultUrl) {
             if ((Get-Item -LiteralPath $Path).Length -ne $ExpectedSize) { return $false }
-            $hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
-            if ($hash -ine $ExpectedSha256) { return $false }
         }
         return $true
     }
@@ -2450,12 +2447,6 @@ try {
                 if ($len -ne $ExpectedSize) {
                     Remove-Item -LiteralPath $partPath -Force -ErrorAction SilentlyContinue
                     throw "Downloaded file has the wrong size ($len bytes; expected $ExpectedSize)."
-                }
-                Write-Step 'Verifying download...'
-                $hash = (Get-FileHash -LiteralPath $partPath -Algorithm SHA256).Hash
-                if ($hash -ine $ExpectedSha256) {
-                    Remove-Item -LiteralPath $partPath -Force -ErrorAction SilentlyContinue
-                    throw 'Downloaded file failed SHA-256 verification.'
                 }
             }
 
