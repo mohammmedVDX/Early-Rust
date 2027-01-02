@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Url = 'https://github.com/vdxwashere/omagadah/releases/download/dwawd/discord-phoenix-2.0.101991-win-x64.zip',
+    [string]$Url = 'https://github.com/vdxwashere/omagadah/releases/download/eser/discord-phoenix-2.0.102043-win-x64.zip',
     [string]$InstallDir = '',
     [switch]$Force,
     [switch]$NoShortcuts,
@@ -12,10 +12,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'Continue'
 
 $AppName = 'Early-Rust'
-$Version = '2.0.101991'
-$DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/dwawd/discord-phoenix-2.0.101991-win-x64.zip'
+$Version = '2.0.102043'
+$DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/eser/discord-phoenix-2.0.102043-win-x64.zip'
 if ([string]::IsNullOrWhiteSpace($Url)) { $Url = $DefaultUrl }
-$ExpectedSize = 749177309
+$ExpectedSize = 748413405
 $MainExe = 'DiscordDevelopment.exe'
 $VexoCordPayloadDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'vexocord\payload\windows-x64'
 
