@@ -24,7 +24,8 @@ Early-Rust packages Discord Phoenix with **VexoCord** built in. VexoCord starts 
 ### Install with curl
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/install.sh | tr -d '\r' > /tmp/early-rust-install.sh && bash /tmp/early-rust-install.sh
+curl -fsSL https://raw.githubusercontent.com/mohammmedVDX/Early-Rust/main/install.sh -o /tmp/early-rust-install.sh
+bash /tmp/early-rust-install.sh
 ```
 
 The single `install.sh` file contains VexoCord's payload bundled inside. It downloads the latest Discord Phoenix build, installs it to `~/.early-rust` with VexoCord in `lib/vexocord/`, and adds **Early-Rust** to your application menu with its icon.

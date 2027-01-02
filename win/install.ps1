@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Url = 'https://github.com/vdxwashere/omagadah/releases/download/eser/discord-phoenix-2.0.102043-win-x64.zip',
+    [string]$Url = 'https://github.com/vdxwashere/omagadah/releases/download/dwawd/discord-phoenix-2.0.101991-win-x64.zip',
     [string]$InstallDir = '',
     [switch]$Force,
     [switch]$NoShortcuts,
@@ -12,10 +12,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'Continue'
 
 $AppName = 'Early-Rust'
-$Version = '2.0.102043'
-$DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/eser/discord-phoenix-2.0.102043-win-x64.zip'
+$Version = '2.0.101991'
+$DefaultUrl = 'https://github.com/vdxwashere/omagadah/releases/download/dwawd/discord-phoenix-2.0.101991-win-x64.zip'
 if ([string]::IsNullOrWhiteSpace($Url)) { $Url = $DefaultUrl }
-$ExpectedSize = 748413405
+$ExpectedSize = 749177309
 $MainExe = 'DiscordDevelopment.exe'
 $VexoCordPayloadDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'vexocord\payload\windows-x64'
 
@@ -2468,15 +2468,38 @@ try {
         }
 
         Write-Step "Extracting $zipName..."
+        try {
+            $zipBytes = (Get-Item -LiteralPath $zipPath).Length
+            $needBytes = [int64]([Math]::Max($zipBytes * 2.5, 1600MB))
+            $rootPath = [IO.Path]::GetPathRoot($InstallDir)
+            $drive = New-Object IO.DriveInfo($rootPath)
+            if ($drive.AvailableFreeSpace -lt $needBytes) {
+                $freeGiB = [Math]::Round($drive.AvailableFreeSpace / 1GB, 2)
+                $needGiB = [Math]::Round($needBytes / 1GB, 2)
+                throw "Not enough free disk space on $rootPath ($freeGiB GiB free; need about $needGiB GiB to extract). Free up space and try again."
+            }
+        } catch [Management.Automation.RuntimeException] {
+            throw
+        } catch {
+            # Ignore drive space probe errors on unusual paths/network drives.
+        }
         New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
+        $extracted = $false
         $tar = Get-Command 'tar.exe' -ErrorAction SilentlyContinue
         if ($tar) {
             $tarArgs = '-xf "' + $zipPath + '" -C "' + $stagingDir + '"'
             $tarProc = Start-Process -FilePath $tar.Source -ArgumentList $tarArgs -NoNewWindow -PassThru -Wait
-            if ($tarProc.ExitCode -ne 0) {
-                throw "Could not extract the archive (tar.exe exit code $($tarProc.ExitCode))."
+            if ($tarProc.ExitCode -eq 0) {
+                $extracted = $true
+            } else {
+                Write-Warn "tar.exe failed with exit code $($tarProc.ExitCode); retrying with Expand-Archive..."
+                if (Test-Path -LiteralPath $stagingDir) {
+                    Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+                }
+                New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
             }
-        } else {
+        }
+        if (-not $extracted) {
             Expand-Archive -LiteralPath $zipPath -DestinationPath $stagingDir -Force
         }
 
